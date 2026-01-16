@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AXIS</title>
+  <style>
+    :root{
+      --bg:#ffffff;
+      --ink:#121212;
+      --muted:#5b5b5b;
+      --line:#e7e7e7;
+      --btn:#0b0b0b;
+      --btnInk:#ffffff;
+      --accent:#b8ffcc;
+      --radius:18px;
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background:var(--bg);
+      color:var(--ink);
+      line-height:1.45;
+    }
+    .wrap{
+      max-width: 680px;
+      margin:0 auto;
+      padding: 48px 18px 42px;
+    }
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 8px 0 32px;
+    }
+    .back{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:var(--muted);
+      font-weight:600;
+      cursor:pointer;
+      user-select:none;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid transparent;
+      font-size:14px;
+    }
+    .back:hover{border-color:var(--line);}
+    .back.hidden{visibility:hidden;}
+    h1{
+      font-size: 56px;
+      margin: 0 0 12px;
+      letter-spacing:-0.02em;
+      font-weight:800;
+    }
+    .tagline{
+      font-size: 18px;
+      color:var(--muted);
+      margin: 0 0 42px;
+      font-weight:500;
+    }
+    h2{
+      font-size: 18px;
+      margin: 0 0 18px;
+      color:var(--ink);
+      font-weight:600;
+    }
+    .orientation{
+      font-size: 15px;
+      color:var(--muted);
+      margin: 0 0 24px;
+      line-height:1.5;
+    }
+    .label{
+      font-size: 15px;
+      color:var(--muted);
+      margin: 0 0 8px;
+      font-weight:500;
+    }
+    textarea{
+      width:100%;
+      min-height: 88px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border:1px solid var(--line);
+      background: #fff;
+      font-size:16px;
+      color:var(--ink);
+      outline:none;
+      font-family: inherit;
+      resize:vertical;
+    }
+    textarea:focus{border-color:#cfcfcf;}
+    .btnbar{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-top: 18px;
+      flex-wrap:wrap;
+    }
+    .btn{
+      border:0;
+      background: var(--btn);
+      color: var(--btnInk);
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-size:16px;
+      font-weight:700;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      transition: transform 120ms ease;
+    }
+    .btn:active{transform: translateY(1px);}
+    .btn:disabled{
+      opacity:0.5;
+      cursor:not-allowed;
+    }
+    .btn.secondary{
+      background:#f3f3f3;
+      color:var(--ink);
+    }
+    .synthesis{
+      background: #fafafa;
+      border:1px solid var(--line);
+      border-radius: 16px;
+      padding: 22px 24px;
+      color: var(--ink);
+      font-size: 16px;
+      line-height:1.65;
+      margin: 24px 0;
+    }
+    .synthesis-title{
+      font-weight:700;
+      margin-bottom:16px;
+      font-size:15px;
+      color:var(--muted);
+    }
+    .synthesis-content{
+      white-space: pre-wrap;
+    }
+    .summary{
+      background: #fafafa;
+      border:1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px 22px;
+      white-space: pre-wrap;
+      color: var(--ink);
+      font-size: 16px;
+      line-height:1.6;
+      margin: 24px 0;
+    }
+    .hint{
+      font-size:14px;
+      color:var(--muted);
+      margin-top:10px;
+    }
+    .loading{
+      text-align:center;
+      padding:32px 0;
+      color:var(--muted);
+      font-size:15px;
+    }
+    .error{
+      background:#fff4f4;
+      border:1px solid #ffcccc;
+      border-radius:14px;
+      padding:16px;
+      color:#cc0000;
+      font-size:14px;
+      margin-top:16px;
+    }
+    .step{display:none;}
+    .step.active{display:block;}
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background:#111;
+      color:#fff;
+      padding:10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      opacity:0;
+      pointer-events:none;
+      transition: opacity 180ms ease, transform 180ms ease;
+      z-index: 10;
+    }
+    .toast.show{
+      opacity:1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="back" id="backBtn">
+        <span aria-hidden="true">←</span>
+        <span>Back</span>
+      </div>
+      <div style="width:68px;"></div>
+    </div>
+
+    <!-- STEP 1: DECISION -->
+    <section class="step active" id="step1">
+      <h1>AXIS</h1>
+      <p class="tagline">Center judgment before action.</p>
+
+      <div style="margin-bottom: 32px;">
+        <p style="margin: 0 0 12px; color: var(--ink); line-height: 1.6;">
+          AXIS doesn't tell you what to do. It helps you see what you're choosing.
+        </p>
+        <p style="margin: 0 0 12px; color: var(--muted); line-height: 1.6;">
+          It does not give advice, recommendations, or answers. AXIS makes the conditions and tradeoffs explicit so you can own the call.
+        </p>
+        <p style="margin: 0; color: var(--muted); line-height: 1.6;">
+          <strong style="color: var(--ink);">Checkpoint:</strong> pause for 10 seconds. Name the action. Name what's driving. Then commit elsewhere.
+        </p>
+      </div>
+
+      <h2>What decision are you making right now?</h2>
+      <textarea id="decisionInput" placeholder="Write it as an action you might take."></textarea>
+      <div class="hint">Example: "Resign from the role." / "Take the acquisition offer." / "End the partnership."</div>
+
+      <div class="btnbar">
+        <button class="btn" id="step1Next">Frame Decision</button>
+      </div>
+    </section>
+
+    <!-- STEP 2: WHAT'S DRIVING -->
+    <section class="step" id="step2">
+      <h2>Decision: <span id="decisionDisplay1"></span></h2>
+
+      <p class="orientation">Most decisions feel urgent in the moment. This question separates real pressure from perceived pressure.</p>
+
+      <div class="label">What is driving this decision right now?</div>
+      <textarea id="drivingInput" placeholder=""></textarea>
+
+      <div class="btnbar">
+        <button class="btn" id="step2Next">Continue</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: WHAT MATTERS LATER -->
+    <section class="step" id="step3">
+      <h2>Decision: <span id="decisionDisplay2"></span></h2>
+
+      <p class="orientation">Urgency changes what you pay attention to. This question names what gets deprioritized as a result.</p>
+
+      <div class="label">What will matter most after you've decided?</div>
+      <textarea id="matterInput" placeholder=""></textarea>
+
+      <div class="btnbar">
+        <button class="btn" id="step3Next">Continue</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: SYNTHESIS (AI Processing) -->
+    <section class="step" id="step4">
+      <h2>Decision: <span id="decisionDisplay3"></span></h2>
+
+      <div id="synthesisLoading" class="loading">
+        Processing...
+      </div>
+
+      <div id="synthesisResult" style="display:none;">
+        <div class="synthesis-title">Here's what's happening:</div>
+        <div class="synthesis">
+          <div class="synthesis-content" id="synthesisContent"></div>
+        </div>
+
+        <div class="btnbar">
+          <button class="btn" id="step4Next">Continue to Close</button>
+        </div>
+      </div>
+
+      <div id="synthesisError" style="display:none;">
+        <div class="error">
+          <strong>Processing failed.</strong><br>
+          <span id="errorMessage"></span>
+        </div>
+        <div class="btnbar">
+          <button class="btn secondary" id="retryBtn">Retry</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 5: FINAL SUMMARY -->
+    <section class="step" id="step5">
+      <h2>Decision: <span id="decisionDisplay4"></span></h2>
+
+      <div class="synthesis">
+        <div class="synthesis-content" id="finalSynthesis"></div>
+      </div>
+
+      <div style="margin-top:32px;">
+        <div class="label">What you're choosing (one sentence):</div>
+        <textarea id="choiceInput" placeholder=""></textarea>
+      </div>
+
+      <div class="btnbar">
+        <button class="btn" id="closeBtn">Close Decision</button>
+        <button class="btn secondary" id="restartBtn">Start New</button>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="toast" id="toast">Copied.</div>
+
+<script>
+  // State
+  const state = {
+    step: 1,
+    history: [],
+    decision: "",
+    driving: "",
+    matter: "",
+    synthesis: "",
+    choice: ""
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const steps = [null, $("step1"), $("step2"), $("step3"), $("step4"), $("step5")];
+
+  function showStep(n, addHistory = true){
+    if(addHistory && state.step !== n){
+      state.history.push(state.step);
+    }
+    state.step = n;
+    steps.forEach((el, i) => {
+      if(el) el.classList.toggle("active", i === n);
+    });
+    $("backBtn").classList.toggle("hidden", n === 1 || state.history.length === 0);
+    window.scrollTo({top:0, behavior:"instant"});
+  }
+
+  function toast(msg){
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(()=>t.classList.remove("show"), 900);
+  }
+
+  async function callBackend(decision, driving, matter){
+    const response = await fetch('/api/synthesize', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        decision: decision,
+        driving: driving,
+        matter: matter
+      })
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Synthesis failed');
+    }
+
+    const data = await response.json();
+    return data.synthesis;
+  }
+
+  function buildFinalSummary(){
+    const decision = state.decision.trim();
+    const synthesis = state.synthesis.trim();
+    const choice = state.choice.trim();
+    const timestamp = new Date().toLocaleString();
+
+    return `AXIS — Decision Close (${timestamp})
+
+Decision:
+${decision}
+
+The tradeoff:
+${synthesis}
+
+What I'm choosing:
+${choice || "[Complete this sentence]"}
+
+Next action:
+[Write the next concrete step here]`;
+  }
+
+  // Back button
+  $("backBtn").addEventListener("click", ()=>{
+    const prev = state.history.pop();
+    if(prev !== undefined){
+      showStep(prev, false);
+    }
+  });
+
+  // Step 1 → 2
+  $("step1Next").addEventListener("click", ()=>{
+    const txt = $("decisionInput").value.trim();
+    if(!txt){
+      toast("Enter the decision first.");
+      $("decisionInput").focus();
+      return;
+    }
+    state.decision = txt;
+    $("decisionDisplay1").textContent = txt;
+    showStep(2);
+  });
+
+  // Step 2 → 3
+  $("step2Next").addEventListener("click", ()=>{
+    const txt = $("drivingInput").value.trim();
+    if(!txt){
+      toast("Enter what's driving this.");
+      $("drivingInput").focus();
+      return;
+    }
+    state.driving = txt;
+    $("decisionDisplay2").textContent = state.decision;
+    showStep(3);
+  });
+
+  // Step 3 → 4 (AI synthesis)
+  $("step3Next").addEventListener("click", async ()=>{
+    const txt = $("matterInput").value.trim();
+    if(!txt){
+      toast("Enter what will matter later.");
+      $("matterInput").focus();
+      return;
+    }
+    state.matter = txt;
+    $("decisionDisplay3").textContent = state.decision;
+    showStep(4);
+
+    // Show loading
+    $("synthesisLoading").style.display = "block";
+    $("synthesisResult").style.display = "none";
+    $("synthesisError").style.display = "none";
+
+    try {
+      const synthesis = await callBackend(state.decision, state.driving, state.matter);
+      state.synthesis = synthesis;
+      
+      $("synthesisContent").textContent = synthesis;
+      $("synthesisLoading").style.display = "none";
+      $("synthesisResult").style.display = "block";
+    } catch(error) {
+      console.error('Synthesis error:', error);
+      $("errorMessage").textContent = error.message;
+      $("synthesisLoading").style.display = "none";
+      $("synthesisError").style.display = "block";
+    }
+  });
+
+  // Retry synthesis
+  $("retryBtn").addEventListener("click", ()=>{
+    $("step3Next").click();
+  });
+
+  // Step 4 → 5
+  $("step4Next").addEventListener("click", ()=>{
+    $("decisionDisplay4").textContent = state.decision;
+    $("finalSynthesis").textContent = state.synthesis;
+    $("choiceInput").value = "";
+    showStep(5);
+  });
+
+  // Close Decision
+  $("closeBtn").addEventListener("click", async ()=>{
+    state.choice = $("choiceInput").value.trim();
+    const text = buildFinalSummary();
+    try{
+      await navigator.clipboard.writeText(text);
+      toast("Decision closed. Summary copied.");
+    }catch(e){
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      toast("Decision closed. Summary copied.");
+    }
+  });
+
+  // Restart
+  $("restartBtn").addEventListener("click", ()=>{
+    $("decisionInput").value = "";
+    $("drivingInput").value = "";
+    $("matterInput").value = "";
+    $("choiceInput").value = "";
+    state.decision = "";
+    state.driving = "";
+    state.matter = "";
+    state.synthesis = "";
+    state.choice = "";
+    state.history = [];
+    showStep(1, false);
+  });
+
+  // Init
+  showStep(1, false);
+</script>
+</body>
+</html>
